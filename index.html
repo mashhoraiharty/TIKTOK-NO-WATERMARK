@@ -402,6 +402,17 @@ input[type="url"]::placeholder {
 
 .dl-group { display: grid; gap: 10px; }
 
+button.dl-btn {
+  width: 100%;
+  font-family: inherit;
+  text-align: right;
+}
+
+button.dl-btn:disabled {
+  cursor: wait;
+  opacity: 0.85;
+}
+
 .dl-btn {
   display: flex;
   align-items: center;
@@ -676,6 +687,13 @@ async function fetchVideo() {
   }
 }
 
+// كشف الجهاز
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isAndroid = /Android/i.test(navigator.userAgent);
+const canShare = navigator.canShare && navigator.share;
+
+let currentVideo = null;
+
 function renderResult(d) {
   if (d.cover) thumb.style.backgroundImage = `url('${d.cover}')`;
   vTitle.textContent = d.title || 'فيديو تيك توك';
@@ -690,56 +708,212 @@ function renderResult(d) {
   const author = (d.author && d.author.unique_id) || 'tiktok';
   const fname = `${author}_${d.id || Date.now()}`;
 
-  const buttons = [];
+  // حفظ معلومات الفيديو الحالي
+  currentVideo = {
+    hdUrl: d.hdplay,
+    normalUrl: d.play,
+    musicUrl: d.music,
+    filename: fname
+  };
 
-  if (d.hdplay) {
-    buttons.push({
-      url: d.hdplay,
-      label: 'تنزيل HD — بدون علامة مائية',
-      sub: 'الجودة الأعلى · موصى به',
-      icon: '⬇',
-      primary: true,
-      filename: fname + '_HD.mp4'
-    });
+  // إنشاء الأزرار بناءً على نوع الجهاز
+  let html = '';
+
+  if (isIOS) {
+    // آيفون: زر "حفظ في الألبوم" يستخدم Web Share API
+    if (d.hdplay) {
+      html += `
+        <button class="dl-btn primary" onclick="saveToAlbum('${d.hdplay}', '${fname}_HD.mp4', this)">
+          <div class="dl-left">
+            <div class="dl-icon">📥</div>
+            <div class="dl-info">
+              <span>حفظ في ألبوم الصور — HD</span>
+              <small>أفضل جودة · موصى به</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </button>
+      `;
+    }
+    if (d.play) {
+      html += `
+        <button class="dl-btn" onclick="saveToAlbum('${d.play}', '${fname}.mp4', this)">
+          <div class="dl-left">
+            <div class="dl-icon">📥</div>
+            <div class="dl-info">
+              <span>حفظ في ألبوم الصور — عادي</span>
+              <small>جودة قياسية · حجم أصغر</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </button>
+      `;
+    }
+  } else {
+    // أندرويد/كمبيوتر: تنزيل مباشر
+    if (d.hdplay) {
+      html += `
+        <a href="${d.hdplay}" download="${fname}_HD.mp4" class="dl-btn primary" target="_blank" rel="noopener">
+          <div class="dl-left">
+            <div class="dl-icon">⬇</div>
+            <div class="dl-info">
+              <span>تنزيل HD — بدون علامة مائية</span>
+              <small>الجودة الأعلى · موصى به</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </a>
+      `;
+    }
+    if (d.play) {
+      html += `
+        <a href="${d.play}" download="${fname}.mp4" class="dl-btn${!d.hdplay ? ' primary' : ''}" target="_blank" rel="noopener">
+          <div class="dl-left">
+            <div class="dl-icon">⬇</div>
+            <div class="dl-info">
+              <span>تنزيل عادي — بدون علامة مائية</span>
+              <small>جودة قياسية · حجم أصغر</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </a>
+      `;
+    }
   }
 
-  if (d.play) {
-    buttons.push({
-      url: d.play,
-      label: 'تنزيل عادي — بدون علامة مائية',
-      sub: 'جودة قياسية · حجم أصغر',
-      icon: '⬇',
-      primary: !d.hdplay,
-      filename: fname + '.mp4'
-    });
-  }
-
+  // زر الصوت لجميع الأجهزة
   if (d.music) {
-    buttons.push({
-      url: d.music,
-      label: 'تنزيل الصوت فقط (MP3)',
-      sub: 'استخراج الموسيقى',
-      icon: '🎵',
-      primary: false,
-      filename: fname + '.mp3'
-    });
+    if (isIOS) {
+      html += `
+        <button class="dl-btn" onclick="saveToAlbum('${d.music}', '${fname}.mp3', this, 'audio')">
+          <div class="dl-left">
+            <div class="dl-icon">🎵</div>
+            <div class="dl-info">
+              <span>تنزيل الصوت فقط (MP3)</span>
+              <small>استخراج الموسيقى</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </button>
+      `;
+    } else {
+      html += `
+        <a href="${d.music}" download="${fname}.mp3" class="dl-btn" target="_blank" rel="noopener">
+          <div class="dl-left">
+            <div class="dl-icon">🎵</div>
+            <div class="dl-info">
+              <span>تنزيل الصوت فقط (MP3)</span>
+              <small>استخراج الموسيقى</small>
+            </div>
+          </div>
+          <span class="dl-arrow">←</span>
+        </a>
+      `;
+    }
   }
 
-  dlGroup.innerHTML = buttons.map(b => `
-    <a href="${b.url}" download="${b.filename}" class="dl-btn ${b.primary ? 'primary' : ''}" target="_blank" rel="noopener">
-      <div class="dl-left">
-        <div class="dl-icon">${b.icon}</div>
-        <div class="dl-info">
-          <span>${b.label}</span>
-          <small>${b.sub}</small>
-        </div>
-      </div>
-      <span class="dl-arrow">←</span>
-    </a>
-  `).join('');
+  dlGroup.innerHTML = html;
+
+  // تحديث نص التعليمات حسب الجهاز
+  updateHint();
 
   result.classList.add('show');
   result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// دالة الحفظ في الألبوم للآيفون عبر Web Share API
+async function saveToAlbum(url, filename, btnEl, type = 'video') {
+  const originalHTML = btnEl.innerHTML;
+
+  // عرض حالة التحميل
+  btnEl.innerHTML = `
+    <div class="dl-left">
+      <div class="dl-icon"><span class="spinner" style="width:18px;height:18px;border-color:rgba(255,255,255,0.3);border-top-color:#fff;"></span></div>
+      <div class="dl-info">
+        <span>جارٍ تحميل الفيديو...</span>
+        <small>يرجى الانتظار</small>
+      </div>
+    </div>
+  `;
+  btnEl.disabled = true;
+
+  try {
+    // تحميل الفيديو كـ Blob
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('فشل التحميل');
+
+    const blob = await response.blob();
+    const mimeType = type === 'audio' ? 'audio/mpeg' : 'video/mp4';
+    const file = new File([blob], filename, { type: mimeType });
+
+    // تحقق من دعم مشاركة الملفات
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // فتح قائمة المشاركة الأصلية للآيفون → "حفظ الفيديو" تظهر فيها
+      await navigator.share({
+        files: [file],
+        title: filename
+      });
+
+      // نجاح
+      btnEl.innerHTML = `
+        <div class="dl-left">
+          <div class="dl-icon">✓</div>
+          <div class="dl-info">
+            <span>تم! اضغط "حفظ الفيديو"</span>
+            <small>اختر "حفظ الفيديو" من القائمة</small>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        btnEl.innerHTML = originalHTML;
+        btnEl.disabled = false;
+      }, 3500);
+    } else {
+      // المتصفح لا يدعم مشاركة الملفات: فتح الفيديو في تبويب جديد
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+
+      btnEl.innerHTML = originalHTML;
+      btnEl.disabled = false;
+
+      showStatus('error', '⚠ متصفحك لا يدعم الحفظ المباشر. افتح الفيديو واضغط مطوّلاً → "حفظ في الصور"');
+    }
+  } catch (err) {
+    console.error(err);
+    btnEl.innerHTML = originalHTML;
+    btnEl.disabled = false;
+
+    if (err.name !== 'AbortError') {
+      showStatus('error', '⚠ فشل الحفظ: ' + err.message);
+    }
+  }
+}
+
+function updateHint() {
+  const hintEl = document.querySelector('.hint');
+  if (!hintEl) return;
+
+  if (isIOS) {
+    hintEl.innerHTML = `
+      💡 <b>للحفظ في ألبوم الصور (آيفون):</b><br>
+      ١. اضغط زر <b>"حفظ في ألبوم الصور"</b> أعلاه<br>
+      ٢. انتظر حتى يكتمل تحميل الفيديو<br>
+      ٣. ستفتح قائمة مشاركة الآيفون تلقائياً<br>
+      ٤. اختر <b>"حفظ الفيديو"</b> ← سيظهر فوراً في تطبيق الصور 📸
+    `;
+  } else if (isAndroid) {
+    hintEl.innerHTML = `
+      💡 <b>للحفظ على الأندرويد:</b><br>
+      • اضغط زر التنزيل وسيُحفظ تلقائياً في مجلد <b>التنزيلات</b><br>
+      • معظم تطبيقات المعرض تعرضه فوراً، أو انقله يدوياً لمجلد DCIM
+    `;
+  } else {
+    hintEl.innerHTML = `
+      💡 <b>للحفظ على الكمبيوتر:</b><br>
+      • اضغط زر التنزيل وسيُحفظ في مجلد التنزيلات
+    `;
+  }
 }
 
 urlInput.addEventListener('paste', () => {
