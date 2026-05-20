@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fefdf8">
+<title>تحميل فيديوهات تيك توك — بدون علامة مائية</title>
+
+<style>
+@font-face {
+  font-family: 'CustomArabic';
+  src: url('fonts/custom-font.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #fefdf8;
+  --bg-soft: #f7f4ea;
+  --surface: rgba(0,0,0,0.025);
+  --surface-2: rgba(0,0,0,0.05);
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --text: #1a1a1a;
+  --text-dim: #6b6b6b;
+  --text-faint: #a5a59c;
+  --pink: #ff2d6f;
+  --cyan: #00bfb8;
+  --gold: #c89a1a;
+  --green: #1fa860;
+  --red: #d63131;
+  --ink: #2a2a2a;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'CustomArabic', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 700px 500px at 15% 10%, rgba(0,191,184,0.07), transparent 60%),
+    radial-gradient(ellipse 600px 450px at 85% 90%, rgba(255,45,111,0.06), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-25px, 18px) scale(1.04); }
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeUp 0.8s 0.1s both;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+}
+
+.logo-dot {
+  width: 8px; height: 8px;
+  background: var(--pink);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255,45,111,0.6);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.3); }
+}
+
+h1 {
+  font-family: 'CustomArabic', serif;
+  font-size: clamp(40px, 9vw, 70px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+
+h1 .accent {
+  background: linear-gradient(135deg, var(--pink) 0%, #ff5b94 50%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.sub {
+  color: var(--text-dim);
+  font-size: 18px;
+  max-width: 480px;
+  margin: 0 auto;
+  font-weight: 500;
+}
+
+.sub strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.card {
+  background: rgba(255,255,255,0.7);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 28px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.03);
+  animation: fadeUp 0.8s 0.3s both;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+
+.label::before {
+  content: '';
+  width: 14px; height: 14px;
+  border: 2px solid var(--cyan);
+  border-radius: 4px;
+  background: rgba(0,191,184,0.12);
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+
+input[type="url"] {
+  flex: 1;
+  background: rgba(255,255,255,0.8);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.25s;
+  direction: ltr;
+  text-align: left;
+}
+
+input[type="url"]:focus {
+  border-color: var(--cyan);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(0,191,184,0.12);
+}
+
+input[type="url"]::placeholder {
+  color: var(--text-faint);
+}
+
+.paste-btn {
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.paste-btn:hover { background: #000; transform: translateY(-1px); }
+.paste-btn:active { transform: scale(0.96); }
+
+.fetch-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--pink) 0%, #ff5b94 100%);
+  border: none;
+  border-radius: 16px;
+  color: white;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(255,45,111,0.3);
+}
+
+.fetch-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+
+.fetch-btn:hover::before { transform: translateX(100%); }
+.fetch-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(255,45,111,0.45); }
+.fetch-btn:active { transform: translateY(0); }
+
+.fetch-btn:disabled {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.fetch-btn:disabled::before { display: none; }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.feature {
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.feature-icon {
+  font-size: 22px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.feature-text {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.status {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  animation: fadeUp 0.3s both;
+}
+
+.status.show { display: flex; }
+
+.status.loading {
+  background: rgba(0,191,184,0.08);
+  border: 1px solid rgba(0,191,184,0.25);
+  color: var(--cyan);
+}
+
+.status.error {
+  background: rgba(214,49,49,0.08);
+  border: 1px solid rgba(214,49,49,0.25);
+  color: var(--red);
+}
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2.5px solid rgba(0,191,184,0.2);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result {
+  margin-top: 24px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 20px;
+  display: none;
+  animation: fadeUp 0.5s both;
+  backdrop-filter: blur(20px);
+}
+
+.result.show { display: block; }
+
+.video-info {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.thumb {
+  width: 95px; height: 125px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.video-meta { flex: 1; min-width: 0; }
+
+.video-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-author {
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.video-author::before {
+  content: '@';
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.video-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+  font-weight: 500;
+}
+
+.video-stats span { display: flex; align-items: center; gap: 4px; }
+
+.dl-group { display: grid; gap: 10px; }
+
+.dl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: rgba(255,255,255,0.8);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dl-btn:hover {
+  border-color: var(--green);
+  background: rgba(31,168,96,0.06);
+  transform: translateX(-3px);
+}
+
+.dl-btn.primary {
+  background: linear-gradient(135deg, var(--green) 0%, #178850 100%);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 8px 24px rgba(31,168,96,0.25);
+}
+
+.dl-btn.primary:hover { background: linear-gradient(135deg, #24b86b 0%, #1d9659 100%); transform: translateY(-2px); }
+
+.dl-left { display: flex; align-items: center; gap: 12px; }
+
+.dl-icon {
+  width: 38px; height: 38px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+
+.dl-btn.primary .dl-icon { background: rgba(255,255,255,0.22); }
+
+.dl-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.dl-info small { font-size: 12px; opacity: 0.75; font-weight: 500; }
+
+.dl-arrow { font-size: 20px; opacity: 0.6; }
+
+.hint {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: rgba(200,154,26,0.06);
+  border: 1px dashed rgba(200,154,26,0.35);
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--gold);
+  line-height: 1.75;
+  font-weight: 500;
+}
+
+.hint b { font-weight: 700; }
+
+footer {
+  margin-top: 44px;
+  text-align: center;
+  animation: fadeUp 0.8s 0.5s both;
+}
+
+.foot-text {
+  font-size: 13px;
+  color: var(--text-faint);
+  line-height: 1.8;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.copyright {
+  display: inline-block;
+  padding: 10px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.copyright a {
+  color: var(--pink);
+  text-decoration: none;
+  font-weight: 700;
+  border-bottom: 1.5px dotted rgba(255,45,111,0.4);
+  transition: all 0.2s;
+  padding-bottom: 1px;
+}
+
+.copyright a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .wrap { padding: 24px 16px 60px; }
+  .card { padding: 22px 18px; border-radius: 24px; }
+  .input-row { flex-direction: column; }
+  .paste-btn { padding: 14px; justify-content: center; }
+  .features { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .feature { padding: 12px 6px; }
+  .feature-text { font-size: 12px; }
+  .video-info { flex-direction: column; }
+  .thumb { width: 100%; height: 220px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span>TIKTOK · NO WATERMARK</span>
+    </div>
+    <h1>حمّل فيديوهاتك<br><span class="accent">بدون علامة مائية</span></h1>
+    <p class="sub">الصق رابط أي فيديو تيك توك واحصل على نسخة <strong>نظيفة بدقة عالية</strong> جاهزة للحفظ في ألبوم الصور</p>
+  </header>
+
+  <div class="card">
+    <div class="label">رابط الفيديو من تيك توك</div>
+
+    <div class="input-row">
+      <input type="url" id="urlInput" placeholder="https://www.tiktok.com/@user/video/..." autocomplete="off">
+      <button class="paste-btn" id="pasteBtn">📋 لصق</button>
+    </div>
+
+    <button class="fetch-btn" id="fetchBtn">⬇ جلب الفيديو</button>
+
+    <div class="features">
+      <div class="feature">
+        <span class="feature-icon">✨</span>
+        <span class="feature-text">بدون<br>علامة مائية</span>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">🎬</span>
+        <span class="feature-text">دقة HD<br>عالية</span>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">⚡</span>
+        <span class="feature-text">سرعة<br>فورية</span>
+      </div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="video-info">
+      <div class="thumb" id="thumb"></div>
+      <div class="video-meta">
+        <div class="video-title" id="vTitle"></div>
+        <div class="video-author" id="vAuthor"></div>
+        <div class="video-stats" id="vStats"></div>
+      </div>
+    </div>
+
+    <div class="dl-group" id="dlGroup"></div>
+
+    <div class="hint">
+      💡 <b>لحفظ الفيديو في ألبوم الصور على الجوال:</b><br>
+      • <b>آيفون:</b> اضغط زر التنزيل، ثم في معاينة الفيديو اضغط زر المشاركة ↗ ← "حفظ الفيديو"<br>
+      • <b>أندرويد:</b> اضغط زر التنزيل وسيُحفظ مباشرة في مجلد التنزيلات، ثم انقله للمعرض إن لزم
+    </div>
+  </div>
+
+  <footer>
+    <p class="foot-text">
+      أداة لتنزيل المحتوى الخاص بك أو المتاح علناً ضمن شروط استخدام تيك توك<br>
+      احترم حقوق الملكية الفكرية لأصحاب المحتوى
+    </p>
+    <p class="copyright">
+      جميع الحقوق محفوظة لـ <a href="http://mashhur1.blogspot.com/" target="_blank" rel="noopener">مشهور الحارثي</a>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+const urlInput  = document.getElementById('urlInput');
+const pasteBtn  = document.getElementById('pasteBtn');
+const fetchBtn  = document.getElementById('fetchBtn');
+const status    = document.getElementById('status');
+const result    = document.getElementById('result');
+const thumb     = document.getElementById('thumb');
+const vTitle    = document.getElementById('vTitle');
+const vAuthor   = document.getElementById('vAuthor');
+const vStats    = document.getElementById('vStats');
+const dlGroup   = document.getElementById('dlGroup');
+
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      urlInput.value = text.trim();
+      urlInput.focus();
+    }
+  } catch (e) {
+    showStatus('error', '⚠ المتصفح لا يسمح بالوصول للحافظة. الصق الرابط يدوياً.');
+  }
+});
+
+fetchBtn.addEventListener('click', fetchVideo);
+urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') fetchVideo(); });
+
+function showStatus(type, msg) {
+  status.className = 'status show ' + type;
+  status.innerHTML = type === 'loading'
+    ? `<span class="spinner"></span><span>${msg}</span>`
+    : `<span>${msg}</span>`;
+}
+
+function hideStatus() { status.className = 'status'; }
+
+function formatNum(n) {
+  if (!n) return '0';
+  if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return n.toString();
+}
+
+async function fetchVideo() {
+  const url = urlInput.value.trim();
+  result.classList.remove('show');
+
+  if (!url) {
+    showStatus('error', '⚠ الرجاء لصق رابط فيديو تيك توك أولاً');
+    return;
+  }
+
+  if (!/tiktok\.com|vm\.tiktok|vt\.tiktok/i.test(url)) {
+    showStatus('error', '⚠ هذا الرابط لا يبدو رابط تيك توك صحيحاً');
+    return;
+  }
+
+  fetchBtn.disabled = true;
+  showStatus('loading', 'جارٍ جلب الفيديو من خوادم تيك توك...');
+
+  try {
+    const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+
+    if (data.code !== 0 || !data.data) {
+      throw new Error(data.msg || 'تعذّر جلب الفيديو');
+    }
+
+    renderResult(data.data);
+    hideStatus();
+
+  } catch (err) {
+    console.error(err);
+    showStatus('error', '⚠ فشل الجلب: ' + (err.message || 'تأكد من صحة الرابط وأن الفيديو عام'));
+  } finally {
+    fetchBtn.disabled = false;
+  }
+}
+
+function renderResult(d) {
+  if (d.cover) thumb.style.backgroundImage = `url('${d.cover}')`;
+  vTitle.textContent = d.title || 'فيديو تيك توك';
+  vAuthor.textContent = (d.author && (d.author.unique_id || d.author.nickname)) || 'مجهول';
+
+  vStats.innerHTML = `
+    <span>👁 ${formatNum(d.play_count)}</span>
+    <span>❤ ${formatNum(d.digg_count)}</span>
+    <span>💬 ${formatNum(d.comment_count)}</span>
+  `;
+
+  const author = (d.author && d.author.unique_id) || 'tiktok';
+  const fname = `${author}_${d.id || Date.now()}`;
+
+  const buttons = [];
+
+  if (d.hdplay) {
+    buttons.push({
+      url: d.hdplay,
+      label: 'تنزيل HD — بدون علامة مائية',
+      sub: 'الجودة الأعلى · موصى به',
+      icon: '⬇',
+      primary: true,
+      filename: fname + '_HD.mp4'
+    });
+  }
+
+  if (d.play) {
+    buttons.push({
+      url: d.play,
+      label: 'تنزيل عادي — بدون علامة مائية',
+      sub: 'جودة قياسية · حجم أصغر',
+      icon: '⬇',
+      primary: !d.hdplay,
+      filename: fname + '.mp4'
+    });
+  }
+
+  if (d.music) {
+    buttons.push({
+      url: d.music,
+      label: 'تنزيل الصوت فقط (MP3)',
+      sub: 'استخراج الموسيقى',
+      icon: '🎵',
+      primary: false,
+      filename: fname + '.mp3'
+    });
+  }
+
+  dlGroup.innerHTML = buttons.map(b => `
+    <a href="${b.url}" download="${b.filename}" class="dl-btn ${b.primary ? 'primary' : ''}" target="_blank" rel="noopener">
+      <div class="dl-left">
+        <div class="dl-icon">${b.icon}</div>
+        <div class="dl-info">
+          <span>${b.label}</span>
+          <small>${b.sub}</small>
+        </div>
+      </div>
+      <span class="dl-arrow">←</span>
+    </a>
+  `).join('');
+
+  result.classList.add('show');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+urlInput.addEventListener('paste', () => {
+  setTimeout(() => {
+    if (urlInput.value.trim() && /tiktok/i.test(urlInput.value)) {
+      fetchBtn.focus();
+    }
+  }, 50);
+});
+</script>
+
+</body>
+</html>
